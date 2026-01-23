@@ -2,25 +2,34 @@ import { fal } from "@fal-ai/client"
 
 import { BaseModel } from "./BaseModel";
 
-export class FalAIModel  extends BaseModel {
-    constructor(){ 
+export class FalAIModel extends BaseModel {
+    constructor() {
         super();
     }
 
-    private async generateImage(prompt: string, tensorPath: string){
-        const result = await fal.subscribe("fal-ai/flux-lora-fast-training", {
+    public override async generateImage(prompt: string, tensorPath: string) {
+        const {request_id, response_url} = await fal.queue.submit("fal-ai/flux-lora", {
             input: {
-            images_data_url: ""
+                prompt: prompt,
+                loras: [{ path: tensorPath, scale: 1 }]
             },
-            logs: true,
-            onQueueUpdate: (update) => {
-             if (update.status === "IN_PROGRESS") {
-                   update.logs.map((log) => log.message).forEach(console.log);
-    }
-  },
-            
+            webhookUrl: `${process.env.WEBHOOK_BASE_URL}/fal-ai/webhook/image`
+        });
+        
+        return {request_id, response_url};
 
-});
-    
-} 
+
+    }
+
+    public override async trainModel(zipUrl: string, triggerWord: string) {
+        const { request_id , response_url} = await fal.queue.submit("fal-ai/flux-lora-fast-training", {
+            input: {
+                images_data_url: zipUrl,
+                trigger_word: triggerWord
+            },
+            webhookUrl: `${process.env.WEBHOOK_BASE_URL}/fal-ai/webhook/train`
+            });
+
+            return {request_id, response_url};
+    }
 }

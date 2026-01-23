@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "start": "bun run index.ts",
-    "dev": "bun run index.ts"
+    "nd": "bun run index.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"
@@ -19,6 +19,7 @@
     "add": "^2.0.6",
     "common": "*",
     "db": "*",
+    "dotenv": "^17.2.3",
     "express": "^5.1.0"
   }
 }
